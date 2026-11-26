@@ -10,7 +10,7 @@ import subprocess
 import time
 from pathlib import Path
 
-UNIT = re.compile(r"(INT|NAR)-[0-9]+\Z", re.I)
+UNIT = re.compile(r"(INT|NAR)-[0-9]+a?\Z", re.I)
 MEDIA = {".mp4", ".mov", ".mxf", ".wav", ".mp3", ".m4a", ".aac"}
 
 
