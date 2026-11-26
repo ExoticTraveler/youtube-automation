@@ -80,6 +80,44 @@ class OutputContract(Base):
             self.assertNotIn(unit, dest.parents)
         self.assertIn(self.root / "JPN/Osaka/NAR/NAR-1_CLEAN_VAD.fcpxmld", dests)
 
+    def test_afg_optional_a_suffix_and_empty_or_other_suffix(self):
+        # Preserve distinct historical UNIT names, including intentional 'a'.
+        suffixed = self._mkunit("AFG", "Kabil", "INT-6a")
+        plain = self._mkunit("AFG", "Kabil", "INT-6")
+        nar = self._mkunit("AFG", "Kabil", "NAR-2a")
+        nested = suffixed / "VOid"
+        nested.mkdir()
+        (nested / "C2001.MP4").write_bytes(b"nested file, not a UNIT")
+        empty = self.root / "AFG/Kabil/INT/INT-9a"
+        empty.mkdir()
+        other_suffix = self._mkunit("AFG", "Kabil", "INT-7b")
+        doubled_suffix = self._mkunit("AFG", "Kabil", "INT-8aa")
+        jobs = self._jobs()
+        for unit in (suffixed, plain, nar):
+            self.assertEqual(jobs[unit][2], "READY")
+            self.assertEqual(jobs[unit][1],
+                             unit.parent / (unit.name + vad.SUFFIX))
+            vad.validate_output_target(self.root, unit, jobs[unit][1])
+        for unit in (empty, other_suffix, doubled_suffix, nested):
+            self.assertNotIn(unit, jobs)
+        with self.assertRaises(ValueError):
+            vad.validate_output_target(self.root, other_suffix,
+                                       vad.output_for(other_suffix))
+
+    def test_a_suffix_unit_can_generate_and_reverify_without_raw_changes(self):
+        suffixed = self._mkunit("AFG", "Kabil", "INT-6a")
+        source = suffixed / "clip.mov"
+        os.utime(source, (time.time() - 130, time.time() - 130))
+        before = tree_state(suffixed)
+        dest = vad.output_for(suffixed)
+        with patch.object(vad.subprocess, "run", side_effect=self._editor()) as run:
+            self.assertEqual(
+                vad.process_one(suffixed, dest, Path("/mock_editor.py"),
+                                self.root), "CREATED")
+        self.assertEqual(run.call_count, 1)
+        self.assertEqual(tree_state(suffixed), before)
+        self.assertEqual(self._jobs()[suffixed][2], "SKIP_VERIFIED")
+
     def test_country_as_root_supported(self):
         jobs = vad.discover(self.root / "AFG")
         self.assertEqual(len(jobs), 4)
