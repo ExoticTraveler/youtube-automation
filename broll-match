@@ -1,0 +1,7 @@
+#!/usr/bin/env python3
+import sys
+
+sys.dont_write_bytecode = True
+from tools.broll_match import main
+
+raise SystemExit(main())
