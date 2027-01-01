@@ -1,0 +1,40 @@
+name: Offline B-roll Matcher
+
+on:
+  pull_request:
+    paths:
+      - 'broll-match'
+      - 'tools/broll_*.py'
+      - 'tools/final_subtitle_autogen.py'
+      - 'tests/*broll*.py'
+      - '.github/workflows/broll-matcher.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deterministic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      HF_HUB_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install FFmpeg for synthetic frame extraction
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+      - name: Run deterministic matcher suite
+        run: python tests/run_broll_tests.py
+      - name: Verify empty discovery fails
+        run: |
+          if python tests/run_broll_tests.py 'nonexistent_broll_suite.py'; then
+            exit 1
+          fi

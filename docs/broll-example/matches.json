@@ -1,0 +1,26 @@
+[
+  {
+    "segment": 1,
+    "text": "A red test card.",
+    "narration_start": "00:00:01,250",
+    "narration_end": "00:00:05,875",
+    "start": 0,
+    "end": 11.0,
+    "similarity": 1,
+    "status": "matched",
+    "source": "City/B-roll/Test card.mov",
+    "rank": 1
+  },
+  {
+    "segment": 2,
+    "text": "An unrelated view.",
+    "narration_start": "00:00:06,000",
+    "narration_end": "00:00:10,000",
+    "start": 0,
+    "end": 2.5,
+    "similarity": 0.0,
+    "status": "weak",
+    "source": "City/B-roll/Test card.mov",
+    "rank": 1
+  }
+]
