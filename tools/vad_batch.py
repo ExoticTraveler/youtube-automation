@@ -210,7 +210,7 @@ def write_manifest(dest, unit, input_state):
             os.unlink(tmp)
 
 
-def process_one(unit, dest, editor, root, work_root=None):
+def process_one(unit, dest, editor, root, work_root=None, *, pass_fds=(), on_stage=None):
     """Writes only the allowlisted sibling output, its staging dir and manifest.
     Output is staged and published only after an input recheck."""
     try:
@@ -243,7 +243,10 @@ def process_one(unit, dest, editor, root, work_root=None):
     if work_root is not None:
         cmd += ["--work-root", str(work_root)]
     try:
-        result = subprocess.run(cmd, check=False)
+        if on_stage is not None:
+            on_stage(stage)
+        options = {'pass_fds': pass_fds} if pass_fds else {}
+        result = subprocess.run(cmd, check=False, **options)
         if result.returncode != 0:
             return "FAILED"
         if snapshot(unit) != before:
@@ -286,4 +289,3 @@ def main(argv=None):
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

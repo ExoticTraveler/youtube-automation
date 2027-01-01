@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "jobs": {
+    "broll:Country/City/B-roll": {
+      "status": "complete",
+      "input_signature": "<sampled input SHA-256>",
+      "output": ".yt-preprocess/runs/job-example/output",
+      "output_signature": "<sampled output SHA-256>",
+      "adapter_signature": "<adapter configuration SHA-256>"
+    },
+    "int:Country/City/INT/INT-1": {
+      "status": "unchanged",
+      "input_signature": "<sampled input SHA-256>",
+      "output": "Country/City/INT/INT-1_CLEAN_VAD.fcpxmld"
+    },
+    "nar:Country/City/NAR/NAR-1": {
+      "status": "failed",
+      "input_signature": "<sampled input SHA-256>",
+      "reason": "FAILED",
+      "output": "Country/City/NAR/NAR-1_CLEAN_VAD.fcpxmld"
+    }
+  }
+}
